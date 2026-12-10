@@ -32,8 +32,8 @@ class HomeScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Khristoni Lama', style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700, color: forest)),
-                      Text('Rchahmung • Dictionary • Quiz • Bible', style: text.bodySmall?.copyWith(color: ink)),
+                      Text('Khristoni Lama', style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700, color: accent(context, forest))),
+                      Text('Rchahmung • Dictionary • Quiz • Bible', style: text.bodySmall),
                     ],
                   ),
                 ),
@@ -134,8 +134,10 @@ class _SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final color = accent(context, this.color);
     return Material(
-      color: Color.alphaBlend(color.withValues(alpha: 0.07), Colors.white),
+      color: Color.alphaBlend(color.withValues(alpha: 0.07), dark ? night : Colors.white),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
         side: BorderSide(color: color.withValues(alpha: 0.35)),
@@ -155,7 +157,7 @@ class _SectionCard extends StatelessWidget {
               Expanded(child: Text(subtitle, overflow: TextOverflow.fade, style: text.bodySmall?.copyWith(color: color))),
               Align(
                 alignment: Alignment.bottomRight,
-                child: CircleAvatar(radius: 15, backgroundColor: color, child: const Icon(Icons.chevron_right, color: Colors.white, size: 20)),
+                child: CircleAvatar(radius: 15, backgroundColor: this.color, child: const Icon(Icons.chevron_right, color: Colors.white, size: 20)),
               ),
             ],
           ),

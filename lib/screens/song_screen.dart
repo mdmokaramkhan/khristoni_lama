@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../prefs.dart';
 import '../song.dart';
 import '../theme.dart';
 
@@ -17,7 +18,14 @@ class SongScreen extends StatefulWidget {
 class _SongScreenState extends State<SongScreen> {
   late final _pages = PageController(initialPage: widget.initialIndex);
   late int _index = widget.initialIndex;
-  double _fontSize = 19; // shortcut: not saved between launches, Phase 2 Settings stores it
+
+  Song get _song => widget.songs[_index];
+
+  @override
+  void initState() {
+    super.initState();
+    prefs.addToHistory(_song.number);
+  }
 
   @override
   void dispose() {
@@ -25,24 +33,36 @@ class _SongScreenState extends State<SongScreen> {
     super.dispose();
   }
 
-  void _resize(double by) => setState(() => _fontSize = (_fontSize + by).clamp(14, 34));
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Song ${widget.songs[_index].number}'),
-        actions: [
-          IconButton(tooltip: 'Smaller text', onPressed: () => _resize(-2), icon: const Icon(Icons.text_decrease)),
-          IconButton(tooltip: 'Larger text', onPressed: () => _resize(2), icon: const Icon(Icons.text_increase)),
-        ],
-      ),
-      body: PageView.builder(
-        controller: _pages,
-        itemCount: widget.songs.length,
-        onPageChanged: (i) => setState(() => _index = i),
-        itemBuilder: (context, i) => _Lyrics(song: widget.songs[i], fontSize: _fontSize),
-      ),
+    return ListenableBuilder(
+      listenable: prefs,
+      builder: (context, _) {
+        final favourite = prefs.isFavourite(_song.number);
+        return Scaffold(
+          appBar: AppBar(
+            title: Text('Song ${_song.number}'),
+            actions: [
+              IconButton(
+                tooltip: favourite ? 'Remove from favourites' : 'Add to favourites',
+                onPressed: () => prefs.toggleFavourite(_song.number),
+                icon: Icon(favourite ? Icons.favorite : Icons.favorite_border, color: favourite ? Colors.red.shade400 : null),
+              ),
+              IconButton(tooltip: 'Smaller text', onPressed: () => prefs.setFontSize(prefs.fontSize - 2), icon: const Icon(Icons.text_decrease)),
+              IconButton(tooltip: 'Larger text', onPressed: () => prefs.setFontSize(prefs.fontSize + 2), icon: const Icon(Icons.text_increase)),
+            ],
+          ),
+          body: PageView.builder(
+            controller: _pages,
+            itemCount: widget.songs.length,
+            onPageChanged: (i) {
+              setState(() => _index = i);
+              prefs.addToHistory(_song.number);
+            },
+            itemBuilder: (context, i) => _Lyrics(song: widget.songs[i], fontSize: prefs.fontSize),
+          ),
+        );
+      },
     );
   }
 }
@@ -55,11 +75,12 @@ class _Lyrics extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final body = TextStyle(fontSize: fontSize, height: 1.5, color: ink);
+    final scheme = Theme.of(context).colorScheme;
+    final body = TextStyle(fontSize: fontSize, height: 1.5, color: scheme.onSurface);
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 48),
       children: [
-        Text(song.title, style: TextStyle(fontSize: fontSize + 5, fontWeight: FontWeight.w700, color: forest, height: 1.3)),
+        Text(song.title, style: TextStyle(fontSize: fontSize + 5, fontWeight: FontWeight.w700, color: scheme.primary, height: 1.3)),
         const SizedBox(height: 20),
         for (final stanza in song.lyrics.split(RegExp(r'\n\s*\n')))
           Padding(
