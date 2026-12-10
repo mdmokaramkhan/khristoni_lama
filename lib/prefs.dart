@@ -36,6 +36,23 @@ class Prefs extends ChangeNotifier {
 
   Future<void> clearHistory() => _setInts('history', []);
 
+  /// Dictionary words the user saved (the word text).
+  List<String> get savedWords => _sp.getStringList('savedWords') ?? [];
+  Future<void> toggleSavedWord(String word) async {
+    final list = savedWords;
+    if (!list.remove(word)) list.insert(0, word);
+    await _sp.setStringList('savedWords', list);
+    notifyListeners();
+  }
+
+  /// Best quiz score (correct answers) per category.
+  int bestScore(String category) => _sp.getInt('best:$category') ?? 0;
+  Future<void> recordScore(String category, int score) async {
+    if (score <= bestScore(category)) return;
+    await _sp.setInt('best:$category', score);
+    notifyListeners();
+  }
+
   static const minFontSize = 14.0, maxFontSize = 34.0;
   double get fontSize => _sp.getDouble('fontSize') ?? 19;
   Future<void> setFontSize(double v) async {

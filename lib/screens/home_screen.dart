@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../song.dart';
 import '../theme.dart';
+import 'dictionary_screen.dart';
+import 'quiz_screen.dart';
 import 'song_list_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -9,6 +11,9 @@ class HomeScreen extends StatelessWidget {
 
   void _openSongs(BuildContext context, {bool search = false}) => Navigator.of(context)
       .push(MaterialPageRoute<void>(builder: (_) => SongListScreen(autofocusSearch: search)));
+
+  void _open(BuildContext context, Widget screen) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 
   void _comingSoon(BuildContext context, String name) {
     ScaffoldMessenger.of(context)
@@ -61,11 +66,11 @@ class HomeScreen extends StatelessWidget {
                 ),
                 _SectionCard(
                   number: 2, title: 'Dictionary', subtitle: 'Kokborok and English words',
-                  icon: Icons.translate, color: dictionaryColor, onTap: () => _comingSoon(context, 'Dictionary'),
+                  icon: Icons.translate, color: dictionaryColor, onTap: () => _open(context, const DictionaryScreen()),
                 ),
                 _SectionCard(
                   number: 3, title: 'Bible Quiz', subtitle: 'Test your Bible knowledge',
-                  icon: Icons.quiz, color: quizColor, onTap: () => _comingSoon(context, 'Bible Quiz'),
+                  icon: Icons.quiz, color: quizColor, onTap: () => _open(context, const QuizScreen()),
                 ),
                 _SectionCard(
                   number: 4, title: 'New Testament', subtitle: 'Read the Kokborok Bible',
