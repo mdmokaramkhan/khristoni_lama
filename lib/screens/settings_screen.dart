@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../bible.dart';
 import '../prefs.dart';
+import '../song.dart';
 import 'about_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -47,6 +49,7 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
             const Divider(),
+            if (firebaseReady) ...[const _DownloadBibleTile(), const Divider()],
             ListTile(
               leading: const Icon(Icons.info_outline),
               title: const Text('About'),
@@ -57,6 +60,42 @@ class SettingsScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Fetches every New Testament chapter so it can be read without internet.
+class _DownloadBibleTile extends StatefulWidget {
+  const _DownloadBibleTile();
+
+  @override
+  State<_DownloadBibleTile> createState() => _DownloadBibleTileState();
+}
+
+class _DownloadBibleTileState extends State<_DownloadBibleTile> {
+  bool _busy = false;
+
+  Future<void> _download() async {
+    setState(() => _busy = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final n = await downloadBible();
+      messenger.showSnackBar(SnackBar(content: Text('Saved $n chapters for offline reading')));
+    } catch (e) {
+      messenger.showSnackBar(const SnackBar(content: Text('Download failed. Check your internet and try again.')));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: const Icon(Icons.download_for_offline_outlined),
+      title: const Text('Download New Testament'),
+      subtitle: const Text('Read every chapter without internet'),
+      trailing: _busy ? const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2)) : null,
+      onTap: _busy ? null : _download,
     );
   }
 }

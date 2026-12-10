@@ -80,3 +80,13 @@ Stream<({String text, String ref})> watchHomeVerse() async* {
     return (text: text, ref: (m?['verseRef'] as String?) ?? '');
   });
 }
+
+/// Sections switched off in config/home (fields dictionary, quiz, bible set to false). A missing field means on.
+Stream<Set<String>> watchHiddenSections() async* {
+  yield const {};
+  if (!firebaseReady) return;
+  yield* FirebaseFirestore.instance.doc('config/home').snapshots().map((d) => {
+        for (final key in const ['dictionary', 'quiz', 'bible'])
+          if (d.data()?[key] == false) key,
+      });
+}

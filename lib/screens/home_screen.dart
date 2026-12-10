@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../song.dart';
 import '../theme.dart';
+import 'bible_screen.dart';
 import 'dictionary_screen.dart';
 import 'quiz_screen.dart';
 import 'song_list_screen.dart';
@@ -15,11 +16,9 @@ class HomeScreen extends StatelessWidget {
   void _open(BuildContext context, Widget screen) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 
-  void _comingSoon(BuildContext context, String name) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$name is coming soon')));
-  }
+  void _comingSoon(BuildContext context, String name) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text('$name is coming soon')));
 
   @override
   Widget build(BuildContext context) {
@@ -52,31 +51,42 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 20),
             const _VerseBanner(),
             const SizedBox(height: 20),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 14,
-              crossAxisSpacing: 14,
-              childAspectRatio: 0.88,
-              children: [
-                _SectionCard(
-                  number: 1, title: 'Song Book', subtitle: 'Uchoi rchahmung, 231 songs',
-                  icon: Icons.library_music, color: songsColor, onTap: () => _openSongs(context),
-                ),
-                _SectionCard(
-                  number: 2, title: 'Dictionary', subtitle: 'Kokborok and English words',
-                  icon: Icons.translate, color: dictionaryColor, onTap: () => _open(context, const DictionaryScreen()),
-                ),
-                _SectionCard(
-                  number: 3, title: 'Bible Quiz', subtitle: 'Test your Bible knowledge',
-                  icon: Icons.quiz, color: quizColor, onTap: () => _open(context, const QuizScreen()),
-                ),
-                _SectionCard(
-                  number: 4, title: 'New Testament', subtitle: 'Read the Kokborok Bible',
-                  icon: Icons.auto_stories, color: bibleColor, onTap: () => _comingSoon(context, 'New Testament'),
-                ),
-              ],
+            StreamBuilder<Set<String>>(
+              stream: watchHiddenSections(),
+              initialData: const {},
+              builder: (context, snap) {
+                final hidden = snap.data ?? const {};
+                // A section switched off in Firebase shows "Coming soon" instead of opening.
+                VoidCallback open(String key, String name, Widget screen) =>
+                    hidden.contains(key) ? () => _comingSoon(context, name) : () => _open(context, screen);
+                String sub(String key, String text) => hidden.contains(key) ? 'Coming soon' : text;
+                return GridView.count(
+                  crossAxisCount: 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 14,
+                  crossAxisSpacing: 14,
+                  childAspectRatio: 0.88,
+                  children: [
+                    _SectionCard(
+                      number: 1, title: 'Song Book', subtitle: 'Uchoi rchahmung, 231 songs',
+                      icon: Icons.library_music, color: songsColor, onTap: () => _openSongs(context),
+                    ),
+                    _SectionCard(
+                      number: 2, title: 'Dictionary', subtitle: sub('dictionary', 'Kokborok and English words'),
+                      icon: Icons.translate, color: dictionaryColor, onTap: open('dictionary', 'The Dictionary', const DictionaryScreen()),
+                    ),
+                    _SectionCard(
+                      number: 3, title: 'Bible Quiz', subtitle: sub('quiz', 'Test your Bible knowledge'),
+                      icon: Icons.quiz, color: quizColor, onTap: open('quiz', 'The Bible Quiz', const QuizScreen()),
+                    ),
+                    _SectionCard(
+                      number: 4, title: 'New Testament', subtitle: sub('bible', 'Read the Kokborok Bible'),
+                      icon: Icons.auto_stories, color: bibleColor, onTap: open('bible', 'The New Testament', const BibleScreen()),
+                    ),
+                  ],
+                );
+              },
             ),
           ],
         ),

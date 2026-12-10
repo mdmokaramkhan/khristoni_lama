@@ -4,7 +4,8 @@
   "scripts": {
     "upload": "GOOGLE_APPLICATION_CREDENTIALS=$HOME/keys/khristoni-lama-adminsdk.json node upload_songs.mjs",
     "import": "GOOGLE_APPLICATION_CREDENTIALS=$HOME/keys/khristoni-lama-adminsdk.json node import_content.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "sections": "GOOGLE_APPLICATION_CREDENTIALS=$HOME/keys/khristoni-lama-adminsdk.json node set_sections.mjs"
   },
   "dependencies": {
     "csv-parse": "^7.0.3",

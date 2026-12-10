@@ -53,6 +53,13 @@ class Prefs extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Last New Testament chapter opened, e.g. "MAT_5".
+  String? get lastChapter => _sp.getString('lastChapter');
+  Future<void> setLastChapter(String id) async {
+    await _sp.setString('lastChapter', id);
+    notifyListeners();
+  }
+
   static const minFontSize = 14.0, maxFontSize = 34.0;
   double get fontSize => _sp.getDouble('fontSize') ?? 19;
   Future<void> setFontSize(double v) async {

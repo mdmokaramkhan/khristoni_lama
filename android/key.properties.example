@@ -1,0 +1,5 @@
+# Copy to android/key.properties (git-ignored) after creating the upload key. Never commit the real file.
+storeFile=/Users/mdmukrramkhan/keys/khristoni-lama-upload.jks
+keyAlias=upload
+storePassword=YOUR_STORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
