@@ -46,3 +46,8 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Firebase service-account keys and tool deps
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+tool/node_modules/

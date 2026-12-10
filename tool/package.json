@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "upload": "GOOGLE_APPLICATION_CREDENTIALS=$HOME/keys/khristoni-lama-adminsdk.json node upload_songs.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.6.0"
+  }
+}

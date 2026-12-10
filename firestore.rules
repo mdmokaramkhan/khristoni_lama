@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // App users can only read. Edit content in the Firebase console (it is not bound by these rules).
+    match /{document=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}

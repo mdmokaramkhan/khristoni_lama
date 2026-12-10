@@ -1,4 +1,4 @@
-package com.example.khristoni_lama
+package org.uchoi.khristonilama
 
 import io.flutter.embedding.android.FlutterActivity
 

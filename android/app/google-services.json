@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "402716413344",
+    "project_id": "khristoni-lama",
+    "storage_bucket": "khristoni-lama.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:402716413344:android:00011dff55ba347a8868c5",
+        "android_client_info": {
+          "package_name": "org.uchoi.khristonilama"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCesyMCqv-bV0gFFiCQotpQT9NgXfIUGJo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
